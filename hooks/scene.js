@@ -656,7 +656,7 @@ function wheel(x, b) {
   }
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2
-    cars += `<circle class="bl b${i % 4}" cx="${n(Math.cos(a) * (R - 6))}" cy="${n(Math.sin(a) * (R - 6))}" r="1.3" class="lt"/>`
+    cars += `<circle class="bl b${i % 4} lt" cx="${n(Math.cos(a) * (R - 6))}" cy="${n(Math.sin(a) * (R - 6))}" r="1.3"/>`
   }
   return `<path d="M${x - 26} ${b}L${x} ${cy}L${x + 26} ${b}" stroke="#7f8fb4" stroke-width="2.4" fill="none"/>` +
     `<g transform="translate(${x} ${cy})"><g class="fw"><circle r="${R}" fill="none" stroke="#c9d3e6" stroke-width="1.6"/>` +
