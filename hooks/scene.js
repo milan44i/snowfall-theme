@@ -476,6 +476,243 @@ function shootingStars() {
     `<circle r="1.8" fill="#ffffff"/></g></g>`).join('')
 }
 
+const POLES = [430, 570, 710]
+const BULBS = [['#ff4d4d', '#ffb3a8'], ['#ffb52e', '#ffe7a3'], ['#3fd46b', '#b8f5c6'], ['#3d9bff', '#b9dcff'], ['#ff5ccf', '#ffc2ee']]
+
+/** Wooden poles on the field with a sagging wire of colored bulbs strung between them. */
+function bandere(snow) {
+  const tops = POLES.map(x => ({ x, y: field(x) - 118 }))
+  let s = '<defs>' + BULBS.map(([c], i) => `<radialGradient id="lg${i}"><stop offset="0" stop-color="${c}" stop-opacity="0.7"/><stop offset="0.35" stop-color="${c}" stop-opacity="0.22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('') +
+    '<radialGradient id="spill"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0.22"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs>'
+  for (const { x, y } of tops) {
+    const foot = field(x) + 10
+    const cap = 1.5 + snow * 2
+    s += `<path d="M${pt(x - 2.5, y)}L${pt(x + 2.5, y)}L${pt(x + 3.5, foot)}L${pt(x - 3.5, foot)}Z" fill="#3b2a1e"/>` +
+      `<path d="M${pt(x + 0.6, y)}L${pt(x + 2.5, y)}L${pt(x + 3.5, foot)}L${pt(x + 0.8, foot)}Z" fill="#22170f"/>` +
+      `<path d="M${pt(x - 1.6, y + 2)}V${n(foot)}" stroke="#5c4532" stroke-width="0.8"/>` +
+      `<rect x="${n(x - 15)}" y="${n(y + 9)}" width="30" height="3.4" fill="#3b2a1e"/>` +
+      `<rect x="${n(x - 15)}" y="${n(y + 11.2)}" width="30" height="1.2" fill="#22170f"/>` +
+      `<rect x="${n(x - 15)}" y="${n(y + 9 - cap)}" width="30" height="${n(cap)}" rx="${n(cap / 2)}" fill="#eef4ff"/>` +
+      `<rect x="${n(x - 13.2)}" y="${n(y + 4.4)}" width="2.4" height="4.6" rx="0.8" fill="#8fb0d8"/>` +
+      `<rect x="${n(x + 10.8)}" y="${n(y + 4.4)}" width="2.4" height="4.6" rx="0.8" fill="#8fb0d8"/>` +
+      `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(3 + snow * 1.5)}" ry="${n(cap)}" fill="#eef4ff"/>`
+  }
+  let k = 0
+  for (let i = 0; i + 1 < tops.length; i++) {
+    const a = { x: tops[i].x + 12, y: tops[i].y + 5 }
+    const b = { x: tops[i + 1].x - 12, y: tops[i + 1].y + 5 }
+    const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + 56 }
+    const mid = (a.x + b.x) / 2
+    s += `<ellipse cx="${n(mid)}" cy="${n(field(mid) + 6)}" rx="70" ry="9" fill="url(#spill)"/>` +
+      `<path d="M${pt(a.x, a.y)}Q${pt(c.x, c.y)} ${pt(b.x, b.y)}" stroke="#0d0a08" stroke-width="1.3" fill="none"/>`
+    for (let j = 1; j < 10; j++, k++) {
+      const t = j / 10
+      const x = (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t ** 2 * b.x
+      const y = (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t ** 2 * b.y
+      const [color, light] = BULBS[k % BULBS.length]
+      const v = `b${k % 4}`
+      s += `<circle class="bl ${v}" cx="${n(x)}" cy="${n(y + 9)}" r="18" fill="url(#lg${k % BULBS.length})"/>` +
+        `<rect x="${n(x - 1.6)}" y="${n(y)}" width="3.2" height="4" rx="0.6" class="sk"/>` +
+        `<g class="bk ${v}"><ellipse cx="${n(x)}" cy="${n(y + 8.6)}" rx="3.4" ry="4.8" fill="${color}"/>` +
+        `<ellipse cx="${n(x - 0.4)}" cy="${n(y + 8)}" rx="1.8" ry="2.8" fill="${light}"/>` +
+        `<ellipse cx="${n(x - 1.3)}" cy="${n(y + 6.6)}" rx="0.7" ry="1.2" class="hl"/></g>`
+    }
+  }
+  return s
+}
+
+const q = Math.round
+const PAINT = BULBS.map(([c]) => c)
+const COATS = ['#9c2f35', '#2f6b45', '#2f4f8a', '#7a3f8a', '#a8642a', '#3a2b4a']
+
+/** A village house with a snowy roof, two lit windows and, on every other one, chimney smoke. */
+function house(x, b, w, h, wall, roof, k) {
+  const l = q(x - w / 2)
+  const r = q(x + w / 2)
+  const t = q(b - h)
+  const p = q(b - h - w * 0.45)
+  const c = q(x)
+  const ww = q(w * 0.2)
+  const wh = q(h * 0.3)
+  const wy = q(b - h * 0.7)
+  return `<path d="M${l} ${b}V${t}H${r}V${b}Z" fill="${wall}"/><path d="M${q(x + w * 0.1)} ${b}V${t}H${r}V${b}Z" class="sh"/>` +
+    `<path d="M${q(x + w * 0.2)} ${p + 12}h4v-15h-4z" fill="#2a1f1a"/>` +
+    `<path d="M${l - 3} ${t + 1}L${c} ${p}L${r + 3} ${t + 1}Z" fill="${roof}"/>` +
+    `<path d="M${l - 3} ${t + 1}L${c} ${p}L${r + 3} ${t + 1}L${r - 1} ${t - 1}L${c} ${p + 3}L${l + 1} ${t - 1}Z" fill="#eef4ff"/>` +
+    `<path class="w w${k % 3 + 1}" d="M${q(x - w * 0.34)} ${wy}h${ww}v${wh}h-${ww}zM${q(x + w * 0.12)} ${wy}h${ww}v${wh}h-${ww}z"/>` +
+    (k % 2 ? '' : `<circle class="smk" cx="${q(x + w * 0.2 + 2)}" cy="${p - 6}" r="2" fill="#c3cde6" style="animation-delay:-${k * 1.7}s"/>`)
+}
+
+function church(x, b) {
+  return `<path d="M${x - 16} ${b}V${b - 26}H${x + 16}V${b}Z" fill="#c9d3e6"/><path d="M${x + 4} ${b}V${b - 26}H${x + 16}V${b}Z" fill="#9fb0cf"/>` +
+    `<path d="M${x - 19} ${b - 25}L${x} ${b - 40}L${x + 19} ${b - 25}Z" fill="#eef4ff"/><path d="M${x - 30} ${b}V${b - 46}H${x - 18}V${b}Z" fill="#d6deee"/>` +
+    `<path d="M${x - 32} ${b - 45}Q${x - 24} ${b - 70} ${x - 24} ${b - 74}Q${x - 24} ${b - 70} ${x - 16} ${b - 45}Z" fill="#3c5a8c"/>` +
+    `<path d="M${x - 24} ${b - 74}v-8M${x - 27} ${b - 79}h6" stroke="#ffd27a" stroke-width="1.2"/>` +
+    `<path class="w" d="M${x - 26.5} ${b - 30}v-6a2.5 2.5 0 0 1 5 0v6zM${x - 2.5} ${b}v-10a2.5 2.5 0 0 1 5 0v10z"/>` +
+    `<path class="w w3" d="M${x - 11} ${b - 11}v-6a2 2 0 0 1 4 0v6zM${x + 7} ${b - 11}v-6a2 2 0 0 1 4 0v6z"/>`
+}
+
+/** The village Christmas tree: three tiers, colored baubles and a star, all twinkling. */
+function villageTree(x, b) {
+  let s = `<path d="M${x} ${b - 52}L${x - 10} ${b - 34}H${x + 10}ZM${x} ${b - 42}L${x - 14} ${b - 20}H${x + 14}ZM${x} ${b - 30}L${x - 18} ${b - 4}H${x + 18}Z" fill="#1f5a3a"/>` +
+    `<rect x="${x - 2}" y="${b - 4}" width="4" height="5" fill="#4b3426"/>` +
+    `<path class="bl" d="M${x} ${b - 60}l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z" fill="#ffd27a"/>`
+  const BALLS = [[-4, 38], [5, 36], [-8, 26], [7, 24], [0, 30], [-12, 12], [-3, 16], [6, 14], [13, 10]]
+  BALLS.forEach(([dx, dy], i) => { s += `<circle class="bl b${i % 4}" cx="${x + dx}" cy="${b - dy}" r="1.8" fill="${PAINT[i % 5]}"/>` })
+  return s
+}
+
+function person(x, b, k, s = 1) {
+  return `<path d="M${n(x - 2.6 * s)} ${n(b)}L${n(x - 2 * s)} ${n(b - 9 * s)}H${n(x + 2 * s)}L${n(x + 2.6 * s)} ${n(b)}Z" fill="${COATS[k % 6]}"/>` +
+    `<circle cx="${n(x)}" cy="${n(b - 11.4 * s)}" r="${n(2 * s)}" class="fc"/>` +
+    `<path d="M${n(x - 2.2 * s)} ${n(b - 12 * s)}a${n(2.2 * s)} ${n(2.2 * s)} 0 0 1 ${n(4.4 * s)} 0z" fill="${PAINT[(k + 2) % 5]}"/>`
+}
+
+function dog(x, b) {
+  return `<path d="M${x - 5} ${b - 4}h8l2-3 1.5.5-.5 3.5-1 1v3h-1v-2.5h-6.5v2.5h-1v-3q-2-1-2.5-3z" fill="#7a5030"/>`
+}
+
+function sheep(x, b) {
+  return `<ellipse cx="${x}" cy="${b - 4}" rx="5" ry="3.4" fill="#e6ecf6"/><circle cx="${x + 5}" cy="${b - 5}" r="1.8" fill="#2a2a33"/>` +
+    `<path d="M${x - 3} ${b - 1}v2M${x + 3} ${b - 1}v2" stroke="#2a2a33" stroke-width="0.9"/>`
+}
+
+/** A sagging string of small bulbs from (x0, y0) to (x1, y1). */
+function garland(x0, y0, x1, y1, sag, count, k0) {
+  const cx = (x0 + x1) / 2
+  const cy = (y0 + y1) / 2 + sag * 2
+  let s = `<path d="M${x0} ${y0}Q${n(cx)} ${n(cy)} ${x1} ${y1}" stroke="#1a1410" stroke-width="0.7" fill="none"/>`
+  for (let j = 1; j < count; j++) {
+    const t = j / count
+    const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t ** 2 * x1
+    const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t ** 2 * y1
+    s += `<circle class="bl b${(j + k0) % 4}" cx="${n(x)}" cy="${n(y + 1.4)}" r="1.7" fill="${PAINT[(j + k0) % 5]}"/>`
+  }
+  return s
+}
+
+const HOUSES = [
+  [258, 26, 17, '#5a4030', '#2b3354'], [286, 30, 20, '#6b4a3a', '#3a2a2a'], [318, 26, 17, '#7a4a52', '#2b3354'],
+  [348, 30, 20, '#4a5a7a', '#40303a'], [380, 26, 17, '#6b5a48', '#2b3354'], [412, 30, 21, '#5e4636', '#3a2a2a'],
+  [444, 24, 16, '#7a4a52', '#2b3354'], [474, 30, 20, '#4a5a7a', '#40303a'], [548, 26, 18, '#6b4a3a', '#2b3354'],
+  [648, 28, 19, '#5a4030', '#3a2a2a'], [680, 24, 16, '#7a4a52', '#2b3354'], [710, 30, 20, '#4a5a7a', '#40303a'],
+  [742, 26, 17, '#6b5a48', '#2b3354'],
+]
+
+/** The village on the far hill: rows of lit houses strung with lights, a church, a tree and a sheep pen. */
+function hamlet() {
+  const B = x => q(farHill(x)) + 3
+  let s = ''
+  const peaks = []
+  HOUSES.forEach(([x, w, h, wall, roof], k) => {
+    s += house(x, B(x), w, h, wall, roof, k)
+    peaks.push([x, q(B(x) - h - w * 0.45) + 4])
+  })
+  for (let i = 0; i + 1 < peaks.length; i++) {
+    const [x0, y0] = peaks[i]
+    const [x1, y1] = peaks[i + 1]
+    if (x1 - x0 < 50) s += garland(x0, y0, x1, y1, 5, 4, i)
+  }
+  s += church(600, B(600) + 1) + villageTree(512, B(512))
+  s += `<path d="M226 ${B(226) + 6}h26M226 ${B(226) + 2}h26M227 ${B(226)}v8M239 ${B(226)}v8M251 ${B(226)}v8" stroke="#6b4a33" stroke-width="1"/>`
+  s += sheep(232, B(232) + 6) + sheep(244, B(244) + 7)
+  s += person(500, B(500) + 2, 1, 0.8) + person(524, B(524) + 2, 3, 0.8) + person(528, B(528) + 2, 4, 0.6)
+  s += `<g class="wk">${person(574, B(574) + 3, 2, 0.8)}${person(579, B(579) + 3, 4, 0.6)}${dog(588, B(588) + 3)}</g>`
+  return s
+}
+
+function stall(x, b, awning, k) {
+  let s = `<rect x="${x - 14}" y="${b - 20}" width="28" height="20" fill="#4b3426"/><rect x="${x - 12}" y="${b - 19}" width="24" height="9" fill="#ffcf7a" fill-opacity="0.85"/>` +
+    `<path d="M${x - 9} ${b - 11}h3v-3h-3zM${x - 3} ${b - 11}h4v-4h-4zM${x + 4} ${b - 11}h3v-2h-3z" fill="${PAINT[k % 5]}"/>` +
+    `<rect x="${x - 15}" y="${b - 11}" width="30" height="3" fill="#6b4a33"/><path d="M${x - 16} ${b - 26}h32l-1-4h-30z" fill="#eef4ff"/>`
+  for (let i = 0; i < 5; i++) s += `<path d="M${x - 15 + i * 6} ${b - 26}h6v6q-3 3-6 0z" fill="${i % 2 ? '#f4efe4' : awning}"/>`
+  return s
+}
+
+function carousel(x, b) {
+  let s = `<ellipse cx="${x}" cy="${b - 24}" rx="30" ry="22" fill="url(#fairglow)"/><rect x="${x - 22}" y="${b - 38}" width="44" height="32" fill="#ffcf7a" fill-opacity="0.18"/>`
+  for (let i = 0; i < 4; i++) {
+    const hx = x - 15 + i * 10
+    s += `<path d="M${hx} ${b - 38}V${b - 6}" stroke="#e8c27a" stroke-width="0.8"/>` +
+      `<path class="cb c${i % 2}" d="M${hx - 4} ${b - 18}h6l2-3h1.5l-.5 3-1 1v3h-1v-2h-6v2h-1z" fill="${['#f4efe4', '#ffd27a', '#b9dcff', '#ffc2ee'][i]}"/>`
+  }
+  s += `<rect x="${x - 25}" y="${b - 7}" width="50" height="5" rx="1.5" fill="#8a2f2f"/><rect x="${x - 25}" y="${b - 40}" width="50" height="3" fill="#ffd27a"/>`
+  for (let i = 0; i < 8; i++) {
+    const x0 = x - 24 + i * 6
+    s += `<path d="M${x} ${b - 56}L${x0} ${b - 38}H${x0 + 6}Z" fill="${i % 2 ? '#f4efe4' : '#d8423f'}"/>`
+  }
+  return s + `<path d="M${x} ${b - 56}v-7l5 2-5 2" stroke="#e8c27a" stroke-width="0.8" fill="#d8423f"/>`
+}
+
+function wheel(x, b) {
+  const cy = b - 58
+  const R = 44
+  let spokes = ''
+  let cars = ''
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2
+    spokes += `M0 0L${n(Math.cos(a) * R)} ${n(Math.sin(a) * R)}`
+    cars += `<circle cx="${n(Math.cos(a) * R)}" cy="${n(Math.sin(a) * R + 4)}" r="3.6" fill="${PAINT[i % 5]}"/>`
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2
+    cars += `<circle class="bl b${i % 4}" cx="${n(Math.cos(a) * (R - 6))}" cy="${n(Math.sin(a) * (R - 6))}" r="1.3" class="lt"/>`
+  }
+  return `<path d="M${x - 26} ${b}L${x} ${cy}L${x + 26} ${b}" stroke="#7f8fb4" stroke-width="2.4" fill="none"/>` +
+    `<g transform="translate(${x} ${cy})"><g class="fw"><circle r="${R}" fill="none" stroke="#c9d3e6" stroke-width="1.6"/>` +
+    `<circle r="${R - 6}" fill="none" stroke="#c9d3e6" stroke-width="0.7"/><path d="${spokes}" stroke="#a9b8d6" stroke-width="0.7"/>${cars}</g><circle r="3" fill="#e8c27a"/></g>`
+}
+
+function horseSleigh(x, b) {
+  return `<g class="sl"><path d="M${x - 14} ${b - 9}q0-4 4-5h8l3-5h3l1 3-2 1-2 6h-1v6h-1.6l-.4-5h-7l-.6 5h-1.6l-.2-5q-3 0-3.6-1z" fill="#5a3d2a"/>` +
+    `<path d="M${x - 30} ${b - 3}h14l2-8h-3v4h-12z" fill="#8a2f2f"/><path d="M${x - 32} ${b - 1}h20" stroke="#c9d3e6" stroke-width="1.2"/>` +
+    `<path d="M${x - 16} ${b - 7}l6-1" stroke="#2a1f1a" stroke-width="0.8"/>${person(x - 22, b - 6, 3, 0.8)}</g>`
+}
+
+/** The winter fair on the near hill: stalls, a carousel, a big wheel, strings of lights and a crowd. */
+function fair() {
+  const B = x => q(midHill(x)) + 2
+  let s = `<defs><radialGradient id="fairglow"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.35"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>` +
+    `<ellipse cx="960" cy="${B(960) - 22}" rx="230" ry="64" fill="url(#fairglow)"/>`
+  s += horseSleigh(770, B(770) + 2)
+  s += garland(800, B(800) - 34, 1062, B(1062) - 40, 8, 18, 0)
+  ;[[818, '#d8423f'], [852, '#2f8a4e'], [886, '#d8423f'], [920, '#3d6fb8']].forEach(([x, a], k) => { s += stall(x, B(x), a, k) })
+  s += carousel(972, B(972)) + wheel(1080, B(1080))
+  const CROWD = [[806, 0, 1], [834, 1, 1], [840, 2, 0.75], [868, 3, 1], [902, 4, 1], [938, 0, 1], [1008, 1, 1], [1040, 3, 1], [1120, 4, 1], [1128, 5, 0.7]]
+  CROWD.forEach(([x, k, sc]) => { s += person(x, B(x) + 2, k, sc) })
+  s += `<g class="wk wk2">${person(996, B(996) + 4, 3)}${person(1002, B(1002) + 4, 1)}</g>` + dog(884, B(884) + 4)
+  return s
+}
+
+/** Deda Mraz in his sleigh, pulled by two reindeer, gliding past the moon. */
+function dedaMraz() {
+  const deer = dx => `<g transform="translate(${dx} 0)"><ellipse rx="7" ry="3.5" fill="#8a5a3a"/><path d="M5-1l3-4" stroke="#8a5a3a" stroke-width="2.4"/>` +
+    `<ellipse cx="9" cy="-6" rx="2.8" ry="2" fill="#8a5a3a"/><path d="M8-8l-2-5M8-8l3-4M7-11l-3-1M10-11l2-2" stroke="#d9b48a" stroke-width="0.8" fill="none"/>` +
+    `<path d="M-5 2l-3 6M-2 3l1 6M4 2l-1 6M6 2l3 5" stroke="#6b4428" stroke-width="1.2"/></g>`
+  return `<g transform="translate(1240 168) scale(1.6)"><g class="sa"><g class="sb">` +
+    `<path d="M12-2L30-3M12-1L56-2" stroke="#e8c27a" stroke-width="0.6"/>${deer(34)}${deer(58)}` +
+    `<ellipse cx="-20" cy="-7" rx="6" ry="7" fill="#8a5a2a"/>` +
+    `<path d="M-16-12l2-10h8l2 10z" fill="#d8302f"/><circle cx="-10" cy="-25" r="3.4" fill="#f0c8a8"/>` +
+    `<path d="M-13.5-25q0 7 3.5 8q3.5-1 3.5-8q-3.5 2-7 0z" fill="#ffffff"/><path d="M-14-27q4-8 9 0z" fill="#d8302f"/><circle cx="-14.5" cy="-27" r="1.4" fill="#ffffff"/>` +
+    `<path d="M-24-2h22l4-8h4l-3 12q-2 4-8 4h-17z" fill="#c8302f"/><path d="M-26 9h28q4 0 5-3" stroke="#e8c27a" stroke-width="1.2" fill="none"/>` +
+    `</g></g></g>`
+}
+
+/** A polar bear in a Santa hat and red scarf, standing in the snow. */
+function polarBear(x, b) {
+  return `<g transform="translate(${x} ${b}) scale(1.4) translate(${-x} ${-b})">` +
+    `<ellipse cx="${x + 2}" cy="${b}" rx="26" ry="3" fill="#8ea6d8" fill-opacity="0.35"/>` +
+    `<rect x="${x - 17}" y="${b - 12}" width="6" height="12" rx="2.5" fill="#dfe6f2"/><rect x="${x + 9}" y="${b - 12}" width="6" height="12" rx="2.5" fill="#dfe6f2"/>` +
+    `<ellipse cx="${x}" cy="${b - 14}" rx="21" ry="11" fill="#f4f7fc"/><ellipse cx="${x - 2}" cy="${b - 9}" rx="17" ry="5" fill="#dfe6f2"/>` +
+    `<rect x="${x - 11}" y="${b - 11}" width="6" height="11" rx="2.5" fill="#f4f7fc"/><rect x="${x + 13}" y="${b - 11}" width="6" height="11" rx="2.5" fill="#f4f7fc"/>` +
+    `<path d="M${x + 14} ${b - 21}q4-3 8 2l-1 4q-4 2-8-1z" fill="#d8302f"/>` +
+    `<ellipse cx="${x + 23}" cy="${b - 21}" rx="8" ry="6.5" fill="#f4f7fc"/><ellipse cx="${x + 29}" cy="${b - 19}" rx="4.5" ry="3.2" fill="#f4f7fc"/>` +
+    `<circle cx="${x + 19}" cy="${b - 27}" r="2.4" fill="#f4f7fc"/><circle cx="${x + 33}" cy="${b - 20}" r="1.4" fill="#1a1a22"/><circle cx="${x + 25}" cy="${b - 23}" r="0.9" fill="#1a1a22"/>` +
+    `<path d="M${x + 16} ${b - 26}L${x + 28} ${b - 28}Q${x + 22} ${b - 40} ${x + 13} ${b - 37}z" fill="#d8302f"/>` +
+    `<rect x="${x + 15}" y="${b - 29}" width="14" height="3" rx="1.5" fill="#ffffff" transform="rotate(-9 ${x + 22} ${b - 27})"/><circle cx="${x + 13}" cy="${b - 37}" r="2" fill="#ffffff"/>` +
+    `<path d="M${x + 16} ${b - 19}l-4 9 3 1 3-8z" fill="#d8302f"/></g>`
+}
+
 /** A snowman beside the cabin, lit by the moon from the right, its shadow falling to the left. */
 function snowman(x, base) {
   const SNOW = '#eef4ff'
@@ -561,6 +798,30 @@ function compose(p, lite) {
   .lg { animation: gait 0.5s ease-in-out infinite; }
   .pb { animation-delay: -0.25s; }
   @keyframes gait { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+  .sk { fill: #2c313b; } .hl { fill: #fff; fill-opacity: 0.8; } .sh { fill: #000; fill-opacity: 0.22; } .fc { fill: #e8c4a8; } .lt { fill: #fff3c4; }
+  @keyframes glow { from { opacity: 1; } to { opacity: 0.45; } }
+  @keyframes dim { from { opacity: 1; } to { opacity: 0.78; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .bl { animation: glow 3.6s ease-in-out infinite alternate; }
+    .bk { animation: dim 3.6s ease-in-out infinite alternate; }
+    .b1 { animation-delay: -1.2s; animation-duration: 4.4s; }
+    .b2 { animation-delay: -2.5s; animation-duration: 3.2s; }
+    .b3 { animation-delay: -0.6s; animation-duration: 5s; }
+    .fw { animation: turn 70s linear infinite; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    .cb { animation: ride 2.4s ease-in-out infinite alternate; }
+    .c1 { animation-delay: -1.2s; }
+    @keyframes ride { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+    .wk { animation: stroll 36s ease-in-out infinite alternate; }
+    .wk2 { animation-duration: 28s; animation-direction: alternate-reverse; }
+    @keyframes stroll { from { transform: translateX(-18px); } to { transform: translateX(22px); } }
+    .sl { animation: sleigh 50s ease-in-out infinite alternate; }
+    @keyframes sleigh { from { transform: translateX(-70px); } to { transform: translateX(30px); } }
+    .sa { animation: fly 60s ease-in-out infinite alternate; }
+    @keyframes fly { from { transform: translateX(-180px); } to { transform: translateX(140px); } }
+    .sb { animation: hover 3s ease-in-out infinite alternate; }
+    @keyframes hover { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+  }
   @media (prefers-reduced-motion: reduce) { .ss, .fox { display: none; } .fl, .sw, .s, .w, .sp, .fb, .lg { animation: none; } .smk { animation: none; opacity: 0.18; } }
 </style>
 <svg width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
@@ -615,17 +876,22 @@ function compose(p, lite) {
   <circle cx="${MOON_X}" cy="${MOON_Y}" r="48" fill="#fff4d6"/>
   <circle cx="1362" cy="140" r="7" fill="#efe3c0" opacity="0.6"/>
   <circle cx="1395" cy="168" r="10" fill="#efe3c0" opacity="0.5"/>
+  ${dedaMraz()}
   ${mountains()}
   ${hill(farHill, '#22356f')}
   ${lite ? '' : farForest(snow)}
+  ${hamlet()}
   ${hill(midHill, '#2d4486')}
+  ${fair()}
   ${hill(field, 'url(#field)')}
   ${midForest(snow)}
+  ${bandere(snow)}
   ${cabin(cabinX, cabinY, snow)}
   ${snowman(cabinX - 48, field(cabinX - 48) + 14)}
   ${hill(drift, 'url(#drift)')}
   ${lite ? '' : sparkles(drift)}
   ${fox(drift)}
+  ${polarBear(330, q(drift(330)) + 3)}
   ${nearForest(snow)}
   ${flakes(flakeCount)}
 </svg>
