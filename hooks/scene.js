@@ -473,7 +473,7 @@ function shootingStars() {
   return [[260, 70, 17, -4], [640, 40, 23, -13], [980, 110, 31, -24]].map(([x, y, cycle, delay]) =>
     `<g transform="translate(${x} ${y})"><g class="ss" style="animation-duration:${cycle}s;animation-delay:${delay}s">` +
     `<line x1="0" y1="0" x2="-110" y2="-36" stroke="url(#tail)" stroke-width="2" stroke-linecap="round"/>` +
-    `<circle r="1.8" fill="#ffffff"/></g></g>`).join('')
+    `<circle r="1.8" fill="#fff"/></g></g>`).join('')
 }
 
 const POLES = [430, 570, 710]
@@ -512,7 +512,7 @@ function bandere(snow) {
       const [color, light] = BULBS[k % BULBS.length]
       const v = `b${k % 4}`
       s += `<circle class="bl ${v}" cx="${n(x)}" cy="${n(y + 9)}" r="18" fill="url(#lg${k % BULBS.length})"/>` +
-        `<rect x="${n(x - 1.6)}" y="${n(y)}" width="3.2" height="4" rx="0.6" class="sk"/>` +
+        `<path class="sk" d="M${n(x - 1.6)} ${n(y)}h3.2v4h-3.2z"/>` +
         `<g class="bk ${v}"><ellipse cx="${n(x)}" cy="${n(y + 8.6)}" rx="3.4" ry="4.8" fill="${color}"/>` +
         `<ellipse cx="${n(x - 0.4)}" cy="${n(y + 8)}" rx="1.8" ry="2.8" fill="${light}"/>` +
         `<ellipse cx="${n(x - 1.3)}" cy="${n(y + 6.6)}" rx="0.7" ry="1.2" class="hl"/></g>`
@@ -678,23 +678,34 @@ function fair() {
   s += garland(800, B(800) - 34, 1062, B(1062) - 40, 8, 18, 0)
   ;[[818, '#d8423f'], [852, '#2f8a4e'], [886, '#d8423f'], [920, '#3d6fb8']].forEach(([x, a], k) => { s += stall(x, B(x), a, k) })
   s += carousel(972, B(972)) + wheel(1080, B(1080))
-  const CROWD = [[806, 0, 1], [834, 1, 1], [840, 2, 0.75], [868, 3, 1], [902, 4, 1], [938, 0, 1], [1008, 1, 1], [1040, 3, 1], [1120, 4, 1], [1128, 5, 0.7]]
+  const CROWD = [[806, 0, 1], [834, 1, 1], [868, 3, 1], [902, 4, 1], [938, 0, 1], [1008, 1, 1], [1040, 3, 1], [1120, 4, 1]]
   CROWD.forEach(([x, k, sc]) => { s += person(x, B(x) + 2, k, sc) })
   s += `<g class="wk wk2">${person(996, B(996) + 4, 3)}${person(1002, B(1002) + 4, 1)}</g>` + dog(884, B(884) + 4)
   return s
 }
 
-/** Deda Mraz in his sleigh, pulled by two reindeer, gliding past the moon. */
+/** Deda Mraz in his sleigh, pulled by two galloping reindeer, leaving a trail of sparkles. */
 function dedaMraz() {
-  const deer = dx => `<g transform="translate(${dx} 0)"><ellipse rx="7" ry="3.5" fill="#8a5a3a"/><path d="M5-1l3-4" stroke="#8a5a3a" stroke-width="2.4"/>` +
-    `<ellipse cx="9" cy="-6" rx="2.8" ry="2" fill="#8a5a3a"/><path d="M8-8l-2-5M8-8l3-4M7-11l-3-1M10-11l2-2" stroke="#d9b48a" stroke-width="0.8" fill="none"/>` +
-    `<path d="M-5 2l-3 6M-2 3l1 6M4 2l-1 6M6 2l3 5" stroke="#6b4428" stroke-width="1.2"/></g>`
+  const deer = dx => `<g transform="translate(${dx} 0)"><path d="M-9-3l-3-1 1 3z" fill="#e8d8c0"/>` +
+    `<path d="M8 2l5 3 2 3M-6 2l-5 3-2 3M6 3l4 4v3M-4 3l-3 4-3 2" class="dl"/>` +
+    `<path d="M-9-1C-9-5-5-6 0-6S8-6 9-4L11-9 13-12 15-11 16-8 13-5 12 0C11 3 8 4 4 4H-5C-8 4-9 2-9-1Z" class="dd"/>` +
+    `<path d="M12-12C14-14 18-13 20-11L21-10C21-9 20-8 18-9L15-8Z" class="dd"/><ellipse cy="2" rx="6" ry="1.6" fill="#c8a07a"/>` +
+    `<path d="M13-12l-3-2 2 3z" fill="#6b4428"/><circle cx="16.5" cy="-11" r="0.6" fill="#1a1010"/><circle cx="20.6" cy="-10.2" r="0.9" fill="#2a1a14"/>` +
+    `<path d="M14-13l-1-5-2-2M13-17l2-2M15-13l2-4 3-1M17-16l1-3" class="da"/>` +
+    `<path d="M10-6q-4 4-2 9" stroke="#c8302f" stroke-width="1.2" fill="none"/><circle cx="8.6" cy="1" r="1" fill="#ffd27a"/></g>`
   return `<g transform="translate(1240 168) scale(1.6)"><g class="sa"><g class="sb">` +
-    `<path d="M12-2L30-3M12-1L56-2" stroke="#e8c27a" stroke-width="0.6"/>${deer(34)}${deer(58)}` +
-    `<ellipse cx="-20" cy="-7" rx="6" ry="7" fill="#8a5a2a"/>` +
-    `<path d="M-16-12l2-10h8l2 10z" fill="#d8302f"/><circle cx="-10" cy="-25" r="3.4" fill="#f0c8a8"/>` +
-    `<path d="M-13.5-25q0 7 3.5 8q3.5-1 3.5-8q-3.5 2-7 0z" fill="#ffffff"/><path d="M-14-27q4-8 9 0z" fill="#d8302f"/><circle cx="-14.5" cy="-27" r="1.4" fill="#ffffff"/>` +
-    `<path d="M-24-2h22l4-8h4l-3 12q-2 4-8 4h-17z" fill="#c8302f"/><path d="M-26 9h28q4 0 5-3" stroke="#e8c27a" stroke-width="1.2" fill="none"/>` +
+    `<circle class="bl" cx="-34" cy="4" r="0.9" fill="#fff3c4"/><circle class="bl b1" cx="-42" cy="7" r="0.7" fill="#fff3c4"/><circle class="bl b2" cx="-50" cy="9" r="0.5" fill="#fff3c4"/>` +
+    `<path d="M2-10L44-6M2-10L68-6" stroke="#e8c27a" stroke-width="0.6"/>${deer(34)}${deer(58)}` +
+    `<path d="M-26-8c-3-6 0-12 5-12l3-2 1 2c4 1 5 7 2 12z" fill="#8a5a2a"/><path d="M-22-20l3 1" stroke="#5a3a1a" stroke-width="0.8"/>` +
+    `<path d="M-17-10c0-6 2-10 7-10s7 4 7 10z" fill="#d8302f"/><path d="M-10-20v10" stroke="#fff" stroke-width="1.5"/>` +
+    `<rect x="-17" y="-13" width="14" height="2" fill="#1a1010"/><rect x="-11" y="-13.4" width="2.4" height="2.8" fill="none" stroke="#ffd27a" stroke-width="0.6"/>` +
+    `<path d="M-6-16q5 2 8 6" stroke="#d8302f" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="2" cy="-10" r="1.6" fill="#1a1010"/>` +
+    `<circle cx="-10" cy="-24" r="3.4" fill="#f0c8a8"/><circle cx="-8" cy="-23" r="0.9" fill="#f29a8a"/><circle cx="-8.6" cy="-25" r="0.5" fill="#1a1010"/>` +
+    `<path d="M-14-24q0 9 4 10q4-1 4-10q-2 2-4 2t-4-2z" fill="#fff"/><ellipse cx="-9.6" cy="-22.4" rx="2.4" ry="0.9" fill="#f4f7fc"/>` +
+    `<path d="M-14-27C-13-33-7-34-6-27Z" fill="#d8302f"/><path d="M-12-31q-5 0-7 6" stroke="#d8302f" stroke-width="2.6" stroke-linecap="round" fill="none"/>` +
+    `<rect x="-14.5" y="-28.5" width="9" height="2.4" rx="1.2" fill="#fff"/><circle cx="-19" cy="-25" r="1.4" fill="#fff"/>` +
+    `<path d="M-28-12h4v8h18l4-10h5l-3 12c-1 4-5 6-9 6h-17c-2 0-3-2-3-4z" fill="#c8302f"/>` +
+    `<path d="M-24-4h18M-20 1c3-3 7-3 8 0M-22 6v3M-8 6v3M-30 9h29c4 0 6-2 6-5" stroke="#e8c27a" stroke-width="1" fill="none"/>` +
     `</g></g></g>`
 }
 
@@ -709,7 +720,7 @@ function polarBear(x, b) {
     `<ellipse cx="${x + 23}" cy="${b - 21}" rx="8" ry="6.5" fill="#f4f7fc"/><ellipse cx="${x + 29}" cy="${b - 19}" rx="4.5" ry="3.2" fill="#f4f7fc"/>` +
     `<circle cx="${x + 19}" cy="${b - 27}" r="2.4" fill="#f4f7fc"/><circle cx="${x + 33}" cy="${b - 20}" r="1.4" fill="#1a1a22"/><circle cx="${x + 25}" cy="${b - 23}" r="0.9" fill="#1a1a22"/>` +
     `<path d="M${x + 16} ${b - 26}L${x + 28} ${b - 28}Q${x + 22} ${b - 40} ${x + 13} ${b - 37}z" fill="#d8302f"/>` +
-    `<rect x="${x + 15}" y="${b - 29}" width="14" height="3" rx="1.5" fill="#ffffff" transform="rotate(-9 ${x + 22} ${b - 27})"/><circle cx="${x + 13}" cy="${b - 37}" r="2" fill="#ffffff"/>` +
+    `<rect x="${x + 15}" y="${b - 29}" width="14" height="3" rx="1.5" fill="#fff" transform="rotate(-9 ${x + 22} ${b - 27})"/><circle cx="${x + 13}" cy="${b - 37}" r="2" fill="#fff"/>` +
     `<path d="M${x + 16} ${b - 19}l-4 9 3 1 3-8z" fill="#d8302f"/></g>`
 }
 
@@ -798,6 +809,7 @@ function compose(p, lite) {
   .lg { animation: gait 0.5s ease-in-out infinite; }
   .pb { animation-delay: -0.25s; }
   @keyframes gait { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+  .dl { stroke: #6b4428; stroke-width: 1.4; stroke-linecap: round; fill: none; } .da { stroke: #d9b48a; stroke-width: 0.9; stroke-linecap: round; fill: none; } .dd { fill: #8a5a3a; }
   .sk { fill: #2c313b; } .hl { fill: #fff; fill-opacity: 0.8; } .sh { fill: #000; fill-opacity: 0.22; } .fc { fill: #e8c4a8; } .lt { fill: #fff3c4; }
   @keyframes glow { from { opacity: 1; } to { opacity: 0.45; } }
   @keyframes dim { from { opacity: 1; } to { opacity: 0.78; } }
@@ -864,8 +876,8 @@ function compose(p, lite) {
       <stop offset="1" stop-color="#ffcf80" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-110" y2="-36">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#fff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
     ${pineGradients()}
   </defs>
