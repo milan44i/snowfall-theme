@@ -807,7 +807,7 @@ function compose(p, lite) {
     .b1 { animation-delay: -1.2s; animation-duration: 4.4s; }
     .b2 { animation-delay: -2.5s; animation-duration: 3.2s; }
     .b3 { animation-delay: -0.6s; animation-duration: 5s; }
-    .fw { animation: turn 70s linear infinite; }
+    .fw { animation: turn 24s linear infinite; }
     @keyframes turn { to { transform: rotate(360deg); } }
     .cb { animation: ride 2.4s ease-in-out infinite alternate; }
     .c1 { animation-delay: -1.2s; }
@@ -817,8 +817,8 @@ function compose(p, lite) {
     @keyframes stroll { from { transform: translateX(-18px); } to { transform: translateX(22px); } }
     .sl { animation: sleigh 50s ease-in-out infinite alternate; }
     @keyframes sleigh { from { transform: translateX(-70px); } to { transform: translateX(30px); } }
-    .sa { animation: fly 60s ease-in-out infinite alternate; }
-    @keyframes fly { from { transform: translateX(-180px); } to { transform: translateX(140px); } }
+    .sa { animation: fly 40s linear infinite; }
+    @keyframes fly { 0% { transform: translate(-860px, 30px); } 55%, 100% { transform: translate(340px, -20px); } }
     .sb { animation: hover 3s ease-in-out infinite alternate; }
     @keyframes hover { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
   }
