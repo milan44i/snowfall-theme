@@ -771,13 +771,25 @@ function fox(drift) {
  * The Snowfall backdrop for a context fill of 0 to 100. The desktop app refuses an SVG over 131072 characters
  * and then draws nothing at all, so if the full scene ever comes out too long, a lighter one is drawn instead.
  */
-export function scene(percent) {
+export function scene(percent, cache = null) {
   const p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)))
-  const full = compose(p, false)
-  return full.length <= MAX_SVG ? full : compose(p, true)
+  const full = compose(p, false, cache)
+  return full.length <= MAX_SVG ? full : compose(p, true, cache)
 }
 
-function compose(p, lite) {
+// cache is null before the first request, else { minutes } while warm or { cold } once it expired
+function cacheSign(ox, oy, cache) {
+  if (cache === null) return ''
+  const label = cache.cold ?? `${cache.minutes}m`
+  const ink = cache.cold === undefined ? '#ffd27a' : '#c3cde6'
+  return `<g><title>${cache.cold === undefined ? `The prompt cache stays warm for ${cache.minutes} more minutes.` : `The prompt cache went cold ${cache.cold} ago.`}</title>` +
+    `<path d="M${n(ox + 86)} ${n(oy - 72)}V${n(oy - 68)}M${n(ox + 106)} ${n(oy - 72)}V${n(oy - 68)}" stroke="#1f150e" stroke-width="1"/>` +
+    `<rect x="${n(ox + 80)}" y="${n(oy - 68)}" width="32" height="12" rx="2" fill="#6e5038" stroke="#2a1c13" stroke-width="0.8"/>` +
+    `<path d="M${n(ox + 80.5)} ${n(oy - 67.4)}Q${n(ox + 96)} ${n(oy - 70.5)} ${n(ox + 111.5)} ${n(oy - 67.4)}Z" fill="#eef4ff"/>` +
+    `<text x="${n(ox + 96)}" y="${n(oy - 61.6)}" font-family="sans-serif" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="${ink}">${label}</text></g>`
+}
+
+function compose(p, lite, cache) {
   const snow = 0.25 + (p / 100) * 0.75
   const drift = driftAt(p * 0.75)
   const flakeCount = Math.round((70 + p * 4.5) * (lite ? 0.5 : 1))
@@ -899,6 +911,7 @@ function compose(p, lite) {
   ${midForest(snow)}
   ${bandere(snow)}
   ${cabin(cabinX, cabinY, snow)}
+  ${cacheSign(cabinX, cabinY, cache)}
   ${snowman(cabinX - 48, field(cabinX - 48) + 14)}
   ${hill(drift, 'url(#drift)')}
   ${lite ? '' : sparkles(drift)}

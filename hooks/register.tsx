@@ -7,6 +7,19 @@ import { scene } from './scene.js'
 // Context fill, 0 to 100, as the last API response reported it.
 const fill = atom({ plugin: 'snowfall-theme', key: 'fill' } as const, 0)
 
+// When the main thread last read or wrote the prompt cache, 0 before the first request
+const cacheAt = atom({ plugin: 'snowfall-theme', key: 'cacheAt' } as const, 0)
+
+const CACHE_TTL_MIN = 60
+
+const cacheState = (lastAt: number, now: number) => {
+  if (lastAt === 0) return null
+  const idleMin = Math.floor(Math.max(0, now - lastAt) / 60_000)
+  if (idleMin < CACHE_TTL_MIN) return { minutes: CACHE_TTL_MIN - idleMin }
+  const hours = Math.floor(idleMin / 60)
+  return { cold: hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d` }
+}
+
 // A dark winter night: deep blue surfaces, snow-white text.
 const { theme, problems } = makeColors({
   label: 'Snowfall',
@@ -63,6 +76,8 @@ export const register: Register = on => {
     if (unpainted !== undefined) {
       $.ui.toast(unpainted)
     }
+    // The sign counts down by the minute, so the backdrop is redrawn every minute
+    $.clock.every(60_000, () => $.ui.invalidate('ui.render'))
     await paint($)
     const usage = await $.session.usage()
     await update($, fill, () => usage.context.percent ?? 0)
@@ -73,6 +88,10 @@ export const register: Register = on => {
   // After each model response, read the context fill and let the snow follow it.
   // A client that attached after session start gets the look on the next step.
   on('turn.step', async function* ($, e, next) {
+    if (e.agentId === undefined) {
+      const now = await $.clock.now()
+      await update($, cacheAt, () => now)
+    }
     const result = yield* next(e)
     if (!isDrawn) {
       await paint($)
@@ -92,7 +111,8 @@ export const register: Register = on => {
     }
     const { Svg } = $.ui.resolve(e)
     const percent = await read($, fill)
+    const cache = cacheState(await read($, cacheAt), await $.clock.now())
 
-    return <Svg source={scene(percent)} alt={`A snowy night; context is ${percent}% full`} isInteractive />
+    return <Svg source={scene(percent, cache)} alt={`A snowy night; context is ${percent}% full`} isInteractive />
   })
 }
