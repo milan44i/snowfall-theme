@@ -920,5 +920,8 @@ function compose(p, lite, cache) {
   ${nearForest(snow)}
   ${flakes(flakeCount)}
 </svg>
+<!-- a dark band at the window's foot keeps the model and effort under the message box readable -->
+<defs><linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0.8" stop-color="#0b1430" stop-opacity="0"/><stop offset="0.9" stop-color="#0b1430" stop-opacity="0.6"/><stop offset="1" stop-color="#0b1430" stop-opacity="0.9"/></linearGradient></defs>
+<rect width="100%" height="100%" fill="url(#foot)" pointer-events="none"/>
 </svg>`
 }
