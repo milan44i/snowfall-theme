@@ -76,6 +76,7 @@ export const register: Register = on => {
     if (unpainted !== undefined) {
       $.ui.toast(unpainted)
     }
+    await $.command.register({ name: 'snowfall', description: 'Apply the Snowfall theme' })
     // The sign counts down by the minute, so the backdrop is redrawn every minute
     $.clock.every(60_000, () => $.ui.invalidate('ui.render'))
     await paint($)
@@ -83,6 +84,12 @@ export const register: Register = on => {
     await update($, fill, () => usage.context.percent ?? 0)
 
     return next(e)
+  })
+
+  on('command.run', { command: 'snowfall' }, async $ => {
+    await paint($)
+
+    return { text: isDrawn ? 'Snowfall applied.' : 'Snowfall is set, but this window does not draw it.' }
   })
 
   // After each model response, read the context fill and let the snow follow it.
