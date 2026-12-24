@@ -10,8 +10,9 @@
 // shapes instead of character cells. Changes were made.
 
 const W = 1600
-const MOON_X = 1380
-const MOON_Y = 150
+const MOON_X = 1310
+const MOON_Y = 285
+const MOON_R = 225
 
 /** A deterministic hash to 0..1 (from snow-pines.ts), so every build is the same. */
 function hash(a, b, c) {
@@ -767,23 +768,70 @@ function fox(drift) {
 
 // ---------------------------------------------------------------- the moon
 
-const MOON_R = 88
-const PETAL = 'M0 0C-88 -36 -66 -122 0 -176C66 -122 88 -36 0 0Z'
-const VEINS = 'M0 -8V-152M0 -26Q-36 -46 -44 -92M-28 -56Q-24 -88 -27 -118M0 -26Q36 -46 44 -92M28 -56Q24 -88 27 -118M0 -78Q-10 -98 -11 -128M0 -78Q10 -98 11 -128'
-
-/** A closed night flower of glass petals. A petal at angle a, scaled by cos a, ends on the moon's circle. */
-function dreamMoon() {
-  const petal = (angle, size, opens) => `<g transform="rotate(${angle}) scale(${size})"><use href="#petal" class="${opens}"/></g>`
-  const pair = (angle, size, opens) => {
-    const one = petal(angle, size, opens)
-    return `<g transform="scale(-1 1)">${one}</g>${one}`
+/** Tapering cracks that split the moon from one wound on its left side, reaching further as the context fills. */
+function cracks(reach) {
+  let d = ''
+  const split = (x, y, heading, length, width, seed) => {
+    const steps = 9
+    const left = []
+    const right = []
+    const spine = []
+    for (let i = 0; i <= steps; i++) {
+      const w = width * (1 - i / steps) * (0.6 + hash(seed, i, 44) * 0.8)
+      left.push(pti(x + Math.sin(heading) * w, y - Math.cos(heading) * w))
+      right.unshift(pti(x - Math.sin(heading) * w, y + Math.cos(heading) * w))
+      spine.push({ x, y })
+      const angle = heading + (i % 2 ? 1 : -1) * (0.25 + hash(seed, i, 41) * 0.5)
+      const step = (length / steps) * (0.6 + hash(seed, i, 45) * 0.8)
+      x += Math.cos(angle) * step
+      y += Math.sin(angle) * step
+    }
+    d += `M${left.join('L')}L${right.join('L')}Z`
+    return spine
   }
-  return `<circle cx="${MOON_X}" cy="${MOON_Y}" r="250" fill="url(#glow)"/>` +
-    `<g transform="translate(${MOON_X} ${MOON_Y + MOON_R})">` +
-    `<circle class="orb" cy="-88" r="88" fill="url(#orb)"/>` +
-    `<g fill="url(#sea)">${pair(50, 0.5, 'o3')}${pair(32, 0.8, 'o2')}${pair(15, 0.96, 'o1')}${petal(0, 1, 'o0')}</g>` +
-    `<g class="pearl"><circle cy="-84" r="40" fill="url(#pearl)"/><path d="M-22 -96a8 6 0 1 0 16 -2a8 6 0 1 0 -16 2M4 -80a10 7 0 1 0 20 3a10 7 0 1 0 -20 -3M2 -108a5 3 0 1 0 10 1a5 3 0 1 0 -10 -1" fill="#c9783a" fill-opacity="0.4"/></g>` +
-    `<g fill="url(#indigo)">${pair(50, 0.4, 'o3')}${pair(28, 0.5, 'o2')}${petal(0, 0.5, 'o0')}</g></g>`
+  for (let i = 0; i < 9; i++) {
+    const heading = i * 0.7 + (hash(i, 3, 42) - 0.5) * 0.35
+    const length = (150 + hash(i, 5, 43) * 230) * reach
+    const spine = split(-75, 45, heading, length, 3 + reach * 5, i + 1)
+    split(spine[3].x, spine[3].y, heading + 0.75, length * 0.4, 1 + reach * 2.4, i + 20)
+    split(spine[5].x, spine[5].y, heading - 0.8, length * 0.35, 1 + reach * 2, i + 40)
+  }
+  return d
+}
+
+/** Splinters of the moon that have come loose around the wound. */
+function splinters(count) {
+  let out = ''
+  for (let i = 0; i < count; i++) {
+    const angle = 2.1 + hash(i, 1, 51) * 1.5
+    const far = MOON_R + 12 + hash(i, 2, 51) * 70
+    const size = 4 + hash(i, 3, 51) * 9
+    const x = Math.cos(angle) * far
+    const y = Math.sin(angle) * far
+    out += `<path class="sr" style="animation-delay:-${i * 2}s" d="M${pti(x, y - size)}L${pti(x + size, y)}L${pti(x + size * 0.2, y + size)}L${pti(x - size * 0.7, y + size * 0.3)}Z" fill="#c3cbe8"/>`
+  }
+  return out
+}
+
+/** Snow close to the moon falls upwards. */
+function risingSnow(count) {
+  let out = ''
+  for (let i = 0; i < count; i++) {
+    const x = MOON_X - 270 + hash(i, 1, 61) * 520
+    out += `<circle class="up" style="animation-duration:${14 + Math.round(hash(i, 2, 61) * 12)}s;animation-delay:-${Math.round(hash(i, 3, 61) * 26)}s" cx="${Math.round(x)}" cy="520" r="${n(1.5 + hash(i, 4, 61) * 2.5)}"/>`
+  }
+  return `<g fill="#e4dcff">${out}</g>`
+}
+
+function brokenMoon(p) {
+  const fill = p / 100
+  return `<rect width="1600" height="900" fill="#05020f" opacity="${n(fill * 0.6)}"/>` +
+    `<circle cx="${MOON_X}" cy="${MOON_Y}" r="${Math.round(400 + fill * 260)}" fill="url(#glow)"/>` +
+    `<g transform="translate(${MOON_X} ${MOON_Y})"><circle r="${MOON_R}" fill="url(#moon)"/>` +
+    `<g clip-path="url(#disc)"><g fill="#8792bd" filter="url(#soft)" opacity="0.5"><ellipse cx="70" cy="-95" rx="85" ry="48" transform="rotate(-24 70 -95)"/><ellipse cx="-70" cy="-60" rx="52" ry="70"/><ellipse cx="105" cy="60" rx="55" ry="80" transform="rotate(20 105 60)"/><ellipse cx="0" cy="150" rx="90" ry="34"/></g>` +
+    `<defs><path id="crack" d="${cracks(0.25 + fill * 0.95)}"/></defs><use href="#crack" fill="#1a0b38" stroke="#5b4a94" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<use href="#crack" class="ember" fill="#b48cff" stroke="#8a4dff" stroke-width="${n(2 + fill * 5)}" filter="url(#hot)"/></g>` +
+    `${splinters(4 + Math.round(fill * 8))}</g>`
 }
 
 // ---------------------------------------------------------------- the whole scene
@@ -864,18 +912,16 @@ function compose(p, lite, cache) {
     @keyframes sleigh { from { transform: translateX(-70px); } to { transform: translateX(30px); } }
     .sa { animation: fly 40s linear infinite; }
     @keyframes fly { 0% { transform: translate(-860px, 30px); } 55%, 100% { transform: translate(340px, -20px); } }
-    .pearl { opacity: 0; } .o0, .o1, .o2, .o3, .orb, .pearl { animation: o0 40s ease-in-out infinite; }
-    .o1 { animation-name: o1; } .o2 { animation-name: o2; } .o3 { animation-name: o3; } .orb { animation-name: orb; } .pearl { animation-name: pearl; }
-    @keyframes o0 { 0%, 6%, 94%, 100% { transform: none; } 45%, 60% { transform: scale(0.9); } }
-    @keyframes o1 { 0%, 6%, 94%, 100% { transform: none; } 45%, 60% { transform: rotate(13deg) scale(0.94); } }
-    @keyframes o2 { 0%, 6%, 94%, 100% { transform: none; } 45%, 60% { transform: rotate(19deg) scale(1.08); } }
-    @keyframes o3 { 0%, 6%, 94%, 100% { transform: none; } 45%, 60% { transform: rotate(27deg) scale(1.8); } }
-    @keyframes orb { 0%, 6%, 94%, 100% { opacity: 1; } 28%, 76% { opacity: 0; } }
-    @keyframes pearl { 0%, 14%, 88%, 100% { opacity: 0; } 45%, 60% { opacity: 1; } }
+    .ember { animation: ember 9s ease-in-out infinite alternate; }
+    @keyframes ember { from { opacity: 0.35; } to { opacity: 0.9; } }
+    .sr { animation: loose 11s ease-in-out infinite alternate; }
+    @keyframes loose { from { transform: none; } to { transform: translate(-7px, -12px); } }
+    .up { animation: rise linear infinite; }
+    @keyframes rise { 0% { transform: none; opacity: 0; } 15%, 75% { opacity: 0.8; } 100% { transform: translateY(-540px); opacity: 0; } }
     .sb { animation: hover 3s ease-in-out infinite alternate; }
     @keyframes hover { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
   }
-  @media (prefers-reduced-motion: reduce) { .ss, .fox { display: none; } .fl, .sw, .s, .w, .sp, .fb, .lg { animation: none; } .smk { animation: none; opacity: 0.18; } }
+  @media (prefers-reduced-motion: reduce) { .ss, .fox, .up { display: none; } .fl, .sw, .s, .w, .sp, .fb, .lg { animation: none; } .smk { animation: none; opacity: 0.18; } }
 </style>
 <svg width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <defs>
@@ -885,31 +931,18 @@ function compose(p, lite, cache) {
       <stop offset="1" stop-color="#1b2b63"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#7fe0d0" stop-opacity="0.5"/>
-      <stop offset="0.45" stop-color="#5a8fd8" stop-opacity="0.2"/>
-      <stop offset="1" stop-color="#5a8fd8" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#b9a4ff" stop-opacity="0.55"/>
+      <stop offset="0.6" stop-color="#6b5ad0" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#6b5ad0" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="pearl" cx="0.42" cy="0.4" r="0.62">
-      <stop offset="0" stop-color="#fff0c8"/>
-      <stop offset="0.6" stop-color="#ffc877"/>
-      <stop offset="1" stop-color="#d98a3e"/>
+    <radialGradient id="moon" cx="0.62" cy="0.34" r="0.75">
+      <stop offset="0" stop-color="#fbfcff"/>
+      <stop offset="0.55" stop-color="#cdd5ee"/>
+      <stop offset="1" stop-color="#6a74a8"/>
     </radialGradient>
-    <radialGradient id="orb" cx="0.5" cy="0.6" r="0.6">
-      <stop offset="0" stop-color="#ffc877"/>
-      <stop offset="0.6" stop-color="#3fa99c"/>
-      <stop offset="1" stop-color="#7fe6d6"/>
-    </radialGradient>
-    <linearGradient id="sea" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0.1" stop-color="#ffc06a" stop-opacity="0.75"/>
-      <stop offset="0.55" stop-color="#3fa99c" stop-opacity="0.8"/>
-      <stop offset="1" stop-color="#5fe0c8" stop-opacity="0.9"/>
-    </linearGradient>
-    <linearGradient id="indigo" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#2a2a86" stop-opacity="0.9"/>
-      <stop offset="0.6" stop-color="#4a52b8" stop-opacity="0.8"/>
-      <stop offset="1" stop-color="#a3a4f2" stop-opacity="0.75"/>
-    </linearGradient>
-    <g id="petal"><path d="${PETAL}" stroke="#c8f4ea" stroke-opacity="0.75" stroke-width="1.4"/><path class="vein" d="${VEINS}" fill="none" stroke="#ffe0a4" stroke-opacity="0.7" stroke-width="1.3" stroke-linecap="round"/></g>
+    <clipPath id="disc"><circle r="${MOON_R}"/></clipPath>
+    <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="hot"><feGaussianBlur stdDeviation="3"/></filter>
     <linearGradient id="range" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#2a3c78"/>
       <stop offset="0.25" stop-color="#1c2b5f"/>
@@ -947,7 +980,8 @@ function compose(p, lite, cache) {
   <rect width="1600" height="900" fill="url(#sky)"/>
   ${stars(90)}
   ${lite ? '' : shootingStars()}
-  ${dreamMoon()}
+  ${brokenMoon(p)}
+  ${risingSnow(6 + Math.round(p / 6))}
   ${dedaMraz()}
   ${mountains()}
   ${hill(farHill, '#22356f')}
@@ -966,6 +1000,7 @@ function compose(p, lite, cache) {
   ${fox(drift)}
   ${polarBear(330, q(drift(330)) + 3)}
   ${nearForest(snow)}
+  <rect width="1600" height="900" fill="#3a1c8c" opacity="${n(p * 0.0012)}" pointer-events="none"/>
   ${flakes(flakeCount)}
 </svg>
 <!-- a dark band at the window's foot keeps the model and effort under the message box readable -->
