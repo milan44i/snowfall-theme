@@ -1,6 +1,6 @@
 {
   "name": "snowfall-theme",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Night-sky theme whose snowfall grows as the context window fills",
   "types": "./types/index.d.ts"
 }
