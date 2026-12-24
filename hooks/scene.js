@@ -32,7 +32,7 @@ const pt = (x, y) => `${n(x)} ${n(y)}`
 // Trees use whole pixels: the desktop app takes at most 131072 characters of SVG, and the forest is most of it.
 const pti = (x, y) => `${Math.round(x)} ${Math.round(y)}`
 /** The most SVG a backdrop may be (SvgProps.source), less a margin. */
-const MAX_SVG = 126000
+const MAX_SVG = 129000
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
 
 /** 0 under the reading column in the middle of the window, 1 at the left and right edges. */
@@ -765,6 +765,27 @@ function fox(drift) {
   return `<g class="fox" style="offset-path:path('${d}')"><g transform="scale(1.25)">${far}${body}${near}</g></g>`
 }
 
+// ---------------------------------------------------------------- the moon
+
+const MOON_R = 88
+const PETAL = 'M0 0C-88 -36 -66 -122 0 -176C66 -122 88 -36 0 0Z'
+const VEINS = 'M0 -8V-152M0 -26Q-36 -46 -44 -92M-28 -56Q-24 -88 -27 -118M0 -26Q36 -46 44 -92M28 -56Q24 -88 27 -118M0 -78Q-10 -98 -11 -128M0 -78Q10 -98 11 -128'
+
+/** A closed night flower of glass petals. A petal at angle a, scaled by cos a, ends on the moon's circle. */
+function dreamMoon() {
+  const petal = (angle, size, opens) => `<g transform="rotate(${angle}) scale(${size})"><use href="#petal" class="${opens}"/></g>`
+  const pair = (angle, size, opens) => {
+    const one = petal(angle, size, opens)
+    return `<g transform="scale(-1 1)">${one}</g>${one}`
+  }
+  return `<circle cx="${MOON_X}" cy="${MOON_Y}" r="250" fill="url(#glow)"/>` +
+    `<g transform="translate(${MOON_X} ${MOON_Y + MOON_R})">` +
+    `<circle class="orb" cy="-88" r="88" fill="url(#orb)"/>` +
+    `<g fill="url(#sea)">${pair(50, 0.5, 'o3')}${pair(32, 0.8, 'o2')}${pair(15, 0.96, 'o1')}${petal(0, 1, 'o0')}</g>` +
+    `<g class="pearl"><circle cy="-84" r="40" fill="url(#pearl)"/><path d="M-22 -96a8 6 0 1 0 16 -2a8 6 0 1 0 -16 2M4 -80a10 7 0 1 0 20 3a10 7 0 1 0 -20 -3M2 -108a5 3 0 1 0 10 1a5 3 0 1 0 -10 -1" fill="#c9783a" fill-opacity="0.4"/></g>` +
+    `<g fill="url(#indigo)">${pair(50, 0.4, 'o3')}${pair(28, 0.5, 'o2')}${petal(0, 0.5, 'o0')}</g></g>`
+}
+
 // ---------------------------------------------------------------- the whole scene
 
 /**
@@ -796,7 +817,7 @@ function compose(p, lite, cache) {
   const cabinX = 1225
   const cabinY = field(1290) + 4
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
 <style>
   .fl { animation: fall linear infinite; }
   @keyframes fall { from { transform: translateY(0); } to { transform: translateY(960px); } }
@@ -843,6 +864,14 @@ function compose(p, lite, cache) {
     @keyframes sleigh { from { transform: translateX(-70px); } to { transform: translateX(30px); } }
     .sa { animation: fly 40s linear infinite; }
     @keyframes fly { 0% { transform: translate(-860px, 30px); } 55%, 100% { transform: translate(340px, -20px); } }
+    .pearl { opacity: 0; } .o0, .o1, .o2, .o3, .orb, .pearl { animation: o0 40s ease-in-out infinite; }
+    .o1 { animation-name: o1; } .o2 { animation-name: o2; } .o3 { animation-name: o3; } .orb { animation-name: orb; } .pearl { animation-name: pearl; }
+    @keyframes o0 { 0%, 6%, 94%, 100% { transform: none; } 45%, 60% { transform: scale(0.9); } }
+    @keyframes o1 { 0%, 6%, 94%, 100% { transform: none; } 45%, 60% { transform: rotate(13deg) scale(0.94); } }
+    @keyframes o2 { 0%, 6%, 94%, 100% { transform: none; } 45%, 60% { transform: rotate(19deg) scale(1.08); } }
+    @keyframes o3 { 0%, 6%, 94%, 100% { transform: none; } 45%, 60% { transform: rotate(27deg) scale(1.8); } }
+    @keyframes orb { 0%, 6%, 94%, 100% { opacity: 1; } 28%, 76% { opacity: 0; } }
+    @keyframes pearl { 0%, 14%, 88%, 100% { opacity: 0; } 45%, 60% { opacity: 1; } }
     .sb { animation: hover 3s ease-in-out infinite alternate; }
     @keyframes hover { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
   }
@@ -856,9 +885,31 @@ function compose(p, lite, cache) {
       <stop offset="1" stop-color="#1b2b63"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#fff6d5" stop-opacity="0.6"/>
-      <stop offset="1" stop-color="#fff6d5" stop-opacity="0"/>
+      <stop offset="0" stop-color="#7fe0d0" stop-opacity="0.5"/>
+      <stop offset="0.45" stop-color="#5a8fd8" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#5a8fd8" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="pearl" cx="0.42" cy="0.4" r="0.62">
+      <stop offset="0" stop-color="#fff0c8"/>
+      <stop offset="0.6" stop-color="#ffc877"/>
+      <stop offset="1" stop-color="#d98a3e"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="0.5" cy="0.6" r="0.6">
+      <stop offset="0" stop-color="#ffc877"/>
+      <stop offset="0.6" stop-color="#3fa99c"/>
+      <stop offset="1" stop-color="#7fe6d6"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0.1" stop-color="#ffc06a" stop-opacity="0.75"/>
+      <stop offset="0.55" stop-color="#3fa99c" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#5fe0c8" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="indigo" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2a2a86" stop-opacity="0.9"/>
+      <stop offset="0.6" stop-color="#4a52b8" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#a3a4f2" stop-opacity="0.75"/>
+    </linearGradient>
+    <g id="petal"><path d="${PETAL}" stroke="#c8f4ea" stroke-opacity="0.75" stroke-width="1.4"/><path class="vein" d="${VEINS}" fill="none" stroke="#ffe0a4" stroke-opacity="0.7" stroke-width="1.3" stroke-linecap="round"/></g>
     <linearGradient id="range" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#2a3c78"/>
       <stop offset="0.25" stop-color="#1c2b5f"/>
@@ -896,10 +947,7 @@ function compose(p, lite, cache) {
   <rect width="1600" height="900" fill="url(#sky)"/>
   ${stars(90)}
   ${lite ? '' : shootingStars()}
-  <circle cx="${MOON_X}" cy="${MOON_Y}" r="140" fill="url(#glow)"/>
-  <circle cx="${MOON_X}" cy="${MOON_Y}" r="48" fill="#fff4d6"/>
-  <circle cx="1362" cy="140" r="7" fill="#efe3c0" opacity="0.6"/>
-  <circle cx="1395" cy="168" r="10" fill="#efe3c0" opacity="0.5"/>
+  ${dreamMoon()}
   ${dedaMraz()}
   ${mountains()}
   ${hill(farHill, '#22356f')}
@@ -924,4 +972,5 @@ function compose(p, lite, cache) {
 <defs><linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0.8" stop-color="#0b1430" stop-opacity="0"/><stop offset="0.9" stop-color="#0b1430" stop-opacity="0.6"/><stop offset="1" stop-color="#0b1430" stop-opacity="0.9"/></linearGradient></defs>
 <rect width="100%" height="100%" fill="url(#foot)" pointer-events="none"/>
 </svg>`
+  return svg.replace(/\n +/g, '\n')
 }
