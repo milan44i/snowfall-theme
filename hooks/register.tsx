@@ -42,7 +42,7 @@ const { theme, problems } = makeColors({
 
 const LOOK: ThemeSetArgs = {
   colors: theme,
-  backdrop: { scene: 'snow', glass: { blur: 4, tint: '#0b1430', opacity: 0.72 } },
+  backdrop: { scene: 'snow', glass: { blur: 0, tint: '#0b1430', opacity: 0.15 } },
 }
 
 const box = { backgroundColor: '#0b1430cc', color: '#eef3ff', radius: 12, padding: 14, shadow: { y: 2, blur: 10, color: '#00000066' } }
