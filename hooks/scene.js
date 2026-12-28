@@ -32,7 +32,7 @@ const pt = (x, y) => `${n(x)} ${n(y)}`
 // Trees use whole pixels: the desktop app takes at most 131072 characters of SVG, and the forest is most of it.
 const pti = (x, y) => `${Math.round(x)} ${Math.round(y)}`
 /** The most SVG a backdrop may be (SvgProps.source), less a margin. */
-const MAX_SVG = 126000
+const MAX_SVG = 127500
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
 
 /** 0 under the reading column in the middle of the window, 1 at the left and right edges. */
@@ -771,10 +771,10 @@ function fox(drift) {
  * The Snowfall backdrop for a context fill of 0 to 100. The desktop app refuses an SVG over 131072 characters
  * and then draws nothing at all, so if the full scene ever comes out too long, a lighter one is drawn instead.
  */
-export function scene(percent, cache = null) {
+export function scene(percent, cache = null, load = null) {
   const p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)))
-  const full = compose(p, false, cache)
-  return full.length <= MAX_SVG ? full : compose(p, true, cache)
+  const full = compose(p, false, cache, load)
+  return full.length <= MAX_SVG ? full : compose(p, true, cache, load)
 }
 
 // cache is null before the first request, else { minutes } while warm or { cold } once it expired
@@ -789,7 +789,23 @@ function cacheSign(ox, oy, cache) {
     `<text x="${n(ox + 96)}" y="${n(oy - 61.6)}" font-family="sans-serif" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="${ink}">${label}</text></g>`
 }
 
-function compose(p, lite, cache) {
+const loadInk = percent => (percent >= 85 ? '#ff7b6b' : percent >= 60 ? '#ffd27a' : '#8fe3a8')
+
+/** A signpost beside the snowman, one board each for the computer's memory, processor and graphics load. */
+function loadSign(x, base, load) {
+  if (load === null) return ''
+  const boards = [['MEM', load.memory], ['CPU', load.cpu], ['GPU', load.gpu]].map(([label, percent], i) => {
+    const left = x - 39 + (i % 2) * 4
+    const top = base - 88 + i * 22
+    return `<path d="M${left} ${top}h70l9 8.5l-9 8.5h-70z" fill="#6e5038" stroke="#2a1c13" stroke-width="0.8"/>` +
+      `<path d="M${left + 0.5} ${top + 0.5}q35-4 69 0z" fill="#eef4ff"/><text x="${left + 6}" y="${top + 12.4}" fill="#f3e6d2">${label}</text>` +
+      `<text x="${left + 70}" y="${top + 12.4}" text-anchor="end" fill="${loadInk(percent)}">${percent}%</text>`
+  })
+  return `<g font-family="sans-serif" font-size="10.5" font-weight="800"><title>Memory ${load.memory}%, processor ${load.cpu}%, graphics ${load.gpu}% in use.</title>` +
+    `<rect x="${x - 3}" y="${base - 98}" width="6" height="102" fill="#4a3424"/><ellipse cx="${x}" cy="${base - 98}" rx="6" ry="3" fill="#eef4ff"/>${boards.join('')}</g>`
+}
+
+function compose(p, lite, cache, load) {
   const snow = 0.25 + (p / 100) * 0.75
   const drift = driftAt(p * 0.75)
   const flakeCount = Math.round((70 + p * 4.5) * (lite ? 0.5 : 1))
@@ -913,6 +929,7 @@ function compose(p, lite, cache) {
   ${cabin(cabinX, cabinY, snow)}
   ${cacheSign(cabinX, cabinY, cache)}
   ${snowman(cabinX - 48, field(cabinX - 48) + 14)}
+  ${loadSign(1112, q(field(1112)) + 14, load)}
   ${hill(drift, 'url(#drift)')}
   ${lite ? '' : sparkles(drift)}
   ${fox(drift)}

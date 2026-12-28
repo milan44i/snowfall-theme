@@ -1,6 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeSetArgs } from 'claude-code'
 
+import { readLoad } from './load'
 import { makeColors } from './make-colors.js'
 import { scene } from './scene.js'
 
@@ -9,6 +10,9 @@ const fill = atom({ plugin: 'snowfall-theme', key: 'fill' } as const, 0)
 
 // When the main thread last read or wrote the prompt cache, 0 before the first request
 const cacheAt = atom({ plugin: 'snowfall-theme', key: 'cacheAt' } as const, 0)
+
+// How busy the computer is, null until the first reading
+const load = atom({ plugin: 'snowfall-theme', key: 'load' } as const, null)
 
 const CACHE_TTL_MIN = 60
 
@@ -70,6 +74,12 @@ async function paint($: EngineInterface) {
   $.ui.status(set.isDrawn ? undefined : set.reason)
 }
 
+async function refreshLoad($: EngineInterface) {
+  if (!isDrawn) return
+  const now = await readLoad($)
+  await update($, load, () => now)
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
@@ -78,8 +88,12 @@ export const register: Register = on => {
     }
     await $.command.register({ name: 'snowfall', description: 'Apply the Snowfall theme' })
     // The sign counts down by the minute, so the backdrop is redrawn every minute
-    $.clock.every(60_000, () => $.ui.invalidate('ui.render'))
+    $.clock.every(60_000, () => {
+      $.ui.invalidate('ui.render')
+      void refreshLoad($)
+    })
     await paint($)
+    void refreshLoad($)
     const usage = await $.session.usage()
     await update($, fill, () => usage.context.percent ?? 0)
 
@@ -120,6 +134,6 @@ export const register: Register = on => {
     const percent = await read($, fill)
     const cache = cacheState(await read($, cacheAt), await $.clock.now())
 
-    return <Svg source={scene(percent, cache)} alt={`A snowy night; context is ${percent}% full`} isInteractive />
+    return <Svg source={scene(percent, cache, await read($, load))} alt={`A snowy night; context is ${percent}% full`} isInteractive />
   })
 }
