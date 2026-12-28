@@ -802,7 +802,7 @@ function loadSign(x, y, load) {
       `<text x="${left + 66}" y="${top + 11.2}" text-anchor="end" fill="${loadInk(percent)}">${percent}%</text>`
   })
   return `<g transform="translate(${x} ${y}) scale(0.9)" font-family="sans-serif" font-size="10" font-weight="800"><title>Memory ${load.memory}%, processor ${load.cpu}%, graphics ${load.gpu}% in use.</title>` +
-    `<rect x="-2.5" width="5" height="86" fill="#4a3424"/>${boards.join('')}</g>`
+    `<rect x="-2.5" width="5" height="73" fill="#4a3424"/>${boards.join('')}</g>`
 }
 
 function compose(p, lite, cache, load) {
@@ -929,7 +929,7 @@ function compose(p, lite, cache, load) {
   ${cabin(cabinX, cabinY, snow)}
   ${cacheSign(cabinX, cabinY, cache)}
   ${snowman(cabinX - 48, field(cabinX - 48) + 14)}
-  ${loadSign(500, q(field(500)) - 69, load)}
+  ${loadSign(500, q(Math.min(field(500) - 57, drift(500) - 48)), load)}
   ${hill(drift, 'url(#drift)')}
   ${lite ? '' : sparkles(drift)}
   ${fox(drift)}
