@@ -791,18 +791,18 @@ function cacheSign(ox, oy, cache) {
 
 const loadInk = percent => (percent >= 85 ? '#ff7b6b' : percent >= 60 ? '#ffd27a' : '#8fe3a8')
 
-/** A signpost beside the snowman, one board each for the computer's memory, processor and graphics load. */
+/** A signpost under the string of lights, one board each for the computer's memory, processor and graphics load. */
 function loadSign(x, base, load) {
   if (load === null) return ''
   const boards = [['MEM', load.memory], ['CPU', load.cpu], ['GPU', load.gpu]].map(([label, percent], i) => {
     const left = x - 39 + (i % 2) * 4
-    const top = base - 88 + i * 22
-    return `<path d="M${left} ${top}h70l9 8.5l-9 8.5h-70z" fill="#6e5038" stroke="#2a1c13" stroke-width="0.8"/>` +
-      `<path d="M${left + 0.5} ${top + 0.5}q35-4 69 0z" fill="#eef4ff"/><text x="${left + 6}" y="${top + 12.4}" fill="#f3e6d2">${label}</text>` +
-      `<text x="${left + 70}" y="${top + 12.4}" text-anchor="end" fill="${loadInk(percent)}">${percent}%</text>`
+    const top = base - 71 + i * 17
+    return `<path d="M${left} ${top}h66l8 7.5l-8 7.5h-66z" fill="#6e5038" stroke="#2a1c13" stroke-width="0.8"/>` +
+      `<path d="M${left + 0.5} ${top + 0.5}q33-3 65 0z" fill="#eef4ff"/><text x="${left + 5}" y="${top + 11.2}" fill="#f3e6d2">${label}</text>` +
+      `<text x="${left + 66}" y="${top + 11.2}" text-anchor="end" fill="${loadInk(percent)}">${percent}%</text>`
   })
-  return `<g font-family="sans-serif" font-size="10.5" font-weight="800"><title>Memory ${load.memory}%, processor ${load.cpu}%, graphics ${load.gpu}% in use.</title>` +
-    `<rect x="${x - 3}" y="${base - 98}" width="6" height="102" fill="#4a3424"/><ellipse cx="${x}" cy="${base - 98}" rx="6" ry="3" fill="#eef4ff"/>${boards.join('')}</g>`
+  return `<g font-family="sans-serif" font-size="10" font-weight="800"><title>Memory ${load.memory}%, processor ${load.cpu}%, graphics ${load.gpu}% in use.</title>` +
+    `<rect x="${x - 2.5}" y="${base - 73}" width="5" height="77" fill="#4a3424"/>${boards.join('')}</g>`
 }
 
 function compose(p, lite, cache, load) {
@@ -929,7 +929,7 @@ function compose(p, lite, cache, load) {
   ${cabin(cabinX, cabinY, snow)}
   ${cacheSign(cabinX, cabinY, cache)}
   ${snowman(cabinX - 48, field(cabinX - 48) + 14)}
-  ${loadSign(1112, q(field(1112)) + 14, load)}
+  ${loadSign(500, q(field(500)) + 4, load)}
   ${hill(drift, 'url(#drift)')}
   ${lite ? '' : sparkles(drift)}
   ${fox(drift)}

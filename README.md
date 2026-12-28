@@ -4,7 +4,7 @@ A dark winter-night theme for Claude Code on desktop and mobile. The backdrop is
 
 The scene is drawn in `hooks/scene.js`: a distant snowy range, pines at three depths (each tier lit on the side facing the moon, shaded under the tier above, with snow on its boughs), and a log cabin with lit windows, a lantern, icicles and a smoking chimney. As the context fills, the snow on the boughs and the roof thickens and the front drift rises around the cabin.
 
-On a Mac, a signpost beside the snowman shows how busy the computer is: memory, processor and graphics use in percent, read once a minute by `hooks/load.ts`. The numbers are green, then yellow from 60% and red from 85%.
+On a Mac, a signpost under the string of lights shows how busy the computer is: memory, processor and graphics use in percent, read once a minute by `hooks/load.ts`. The numbers are green, then yellow from 60% and red from 85%.
 
 ## Install
 
